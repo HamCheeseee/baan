@@ -45,7 +45,9 @@ for(const{mt,cs,L}of B.values()){const G=L.map(o=>{const g=o.geometry.index?o.ge
 del.forEach(o=>{o.parent.remove(o);o.geometry.dispose()})};
 // วัสดุที่ไม่ต้องรับแสงโคมไฟ
 const noLamp=q=>{const f=q.onBeforeCompile;q.onBeforeCompile=s=>{f.call(q,s);s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_begin>',THREE.ShaderChunk.lights_fragment_begin.replace('( NUM_POINT_LIGHTS > 0 )','( 0 > 1 )'))};q.customProgramCacheKey=()=>'nl'+f.toString();return q};
-let H=null,RG=null,own=[];
+let H=null,RG=null,own=[],cutM=[];
+// มุมเปิดหลังคา: ตัดผนังเหลือ 1.3 ม. จากพื้นบ้าน ให้เห็นในห้องชัด
+rd.localClippingEnabled=true;const CUT=[new THREE.Plane(new THREE.Vector3(0,-1,0),FL+1.3)],cutW=()=>{const c=!RG.visible;for(const q of cutM)if(!!q.clippingPlanes!=c){q.clippingPlanes=c?CUT:null;q.clipShadows=c;q.side=c?THREE.DoubleSide:q.userData.sd;q.needsUpdate=true;rd.shadowMap.needsUpdate=true}};
 // กล่องที่ลายผิวยาวตามด้านยาวเสมอ
 const box=(g,x,y,z,w,d,h,mt)=>{const e=new THREE.BoxGeometry(w,h,d),a=e.attributes.uv,dm=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]],o=rnd()*7,o2=rnd()*7;for(let f=0;f<6;f++)for(let i=0;i<4;i++){const k=f*4+i,[p,q]=dm[f],u=a.getX(k)*p,v=a.getY(k)*q;q>p?a.setXY(k,v+o,u+o2):a.setXY(k,u+o,v+o2)}const b=new THREE.Mesh(e,mt);b.position.set(x+w/2,z+h/2,y+d/2);b.castShadow=b.receiveShadow=true;g.add(b);return b};
 const soft=(g,x,y,z,w,d,h,mt,r=.07)=>{r=Math.min(r,w/2.2,d/2.2,h/2.2);const s=new THREE.Shape(),a=w/2-r,b=d/2-r;s.moveTo(-a,-b);s.lineTo(a,-b);s.lineTo(a,b);s.lineTo(-a,b);s.closePath();const e=new THREE.ExtrudeGeometry(s,{depth:h-2*r,bevelSize:r,bevelThickness:r,bevelSegments:3}),q=new THREE.Mesh(e,mt);q.rotation.x=-Math.PI/2;q.position.set(x+w/2,z+r,y+d/2);q.castShadow=q.receiveShadow=true;g.add(q);return q};
@@ -89,7 +91,7 @@ for(const v of[2.25,2.95,3.65,4.69,5.39,6.09])box(port,u0+.05,v,h(v+.03)+.02,u1-
 // ครอบสันหลังคา
 if(d.faces.length==2){const a=d.faces[0],b=d.faces[1],sh=a.filter(p=>b.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<.01));if(sh.length==2){const[p,q]=sh,lx=Math.abs(p[0]-q[0])>.1,o=box(RG,Math.min(p[0],q[0])-(lx?0:.09),Math.min(p[1],q[1])-(lx?.09:0),p[2]+FL+.13,lx?Math.abs(p[0]-q[0]):.18,lx?.18:Math.abs(p[1]-q[1]),.035,mb)}}
 for(const[x0,y0,x1,y1,z]of d.ridge||[]){const lx=y0==y1;box(RG,x0-(lx?0:.09),y0-(lx?.09:0),z+FL+.13,lx?x1-x0:.18,lx?.18:y1-y0,.035,mb)}
-for(const[x,y,z,w,dd,h,q]of d.trim||[])box(RG,x,y,FL+z,w,dd,h,m[q]);merge(RG);merge(H,[RG]);merge(port)};
+for(const[x,y,z,w,dd,h,q]of d.trim||[])box(RG,x,y,FL+z,w,dd,h,m[q]);merge(RG);merge(H,[RG]);merge(port);cutM=H.children.filter(o=>o.isMesh).map(o=>{const q=o.material.clone();q.onBeforeCompile=o.material.onBeforeCompile;q.customProgramCacheKey=o.material.customProgramCacheKey;q.userData.sd=q.side;o.material=q;own.push(q);return q})};
 // ---- บริเวณรอบบ้าน พิกัดแปลง u = จากหมุด 4 ไปหมุด 1, v = จากแนวเหนือลงใต้ (เมตร)
 // ถนนและแนวเขตกะจากภาพดาวเทียม ส่วนต้นไม้นอกแปลง พุ่มไม้ และเนินเขาเป็นฉากประกอบ
 const env=new THREE.Group(),walk=new THREE.Group(),port=new THREE.Group();sc.add(env,walk);env.add(port);
@@ -143,12 +145,14 @@ const rope=M('#f0ead8',{roughness:1}),red=M('#b23a28');PIN.forEach(([u,v],i)=>{b
 S([[.1,.36],[.03,.7,.1,.92],[.25,1.02,.5,1.03],[3.05,1.03],[3.95,.98,4.25,.84],[4.36,.6,4.3,.36]],1.78,.09,pm);S([[.32,1],[.5,1.62,.85,1.66],[2.2,1.68,2.5,1.62],[2.95,1.35,3.3,1.02]],1.5,.09,pm);S([[.52,1.06],[.66,1.52,.9,1.55],[1.6,1.55],[1.6,1.06]],1.535,.01,dk);S([[1.68,1.06],[1.68,1.55],[2.42,1.52],[2.75,1.35,3.02,1.06]],1.535,.01,dk);
 S([[2.62,1.6],[3.36,1.06],[3.3,1.02],[2.52,1.56]],1.3,.01,dk);for(const x of[.86,3.42])for(const z of[-.8,.8]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.22,28),M('#17181a',{roughness:.95}));t.rotation.x=Math.PI/2;t.position.set(x,.35,z);t.castShadow=true;C.add(t);const h=new THREE.Mesh(new THREE.CylinderGeometry(.21,.21,.235,10),M('#b6babb',{metalness:.8,roughness:.3}));h.rotation.x=Math.PI/2;h.position.copy(t.position);C.add(h)}}
 // ทางเดินแผ่นปูนจากที่จอดรถถึงบันได เปลี่ยนตามแบบบ้าน
-function place(d){env.position.set(-11-d.W/2,0,-9-d.D/2);while(walk.children.length){const c=walk.children[0];walk.remove(c);c.geometry.dispose()}walk.position.set(-d.W/2,0,-d.D/2);
+const folk=new THREE.Group();sc.add(folk);
+function crowd(d){while(folk.children.length){const c=folk.children[0];folk.remove(c);c.geometry.dispose()}folk.position.set(-d.W/2,0,-d.D/2);for(const[x,y,on,a,who]of SPOTS[d.id]){const p=person(M,who);p.position.set(x,on?FL:0,y);p.rotation.y=a*Math.PI/180;folk.add(p)}merge(folk);folk.children.filter(c=>!c.isMesh).forEach(c=>folk.remove(c))}
+function place(d){crowd(d);env.position.set(-11-d.W/2,0,-9-d.D/2);while(walk.children.length){const c=walk.children[0];walk.remove(c);c.geometry.dispose()}walk.position.set(-d.W/2,0,-d.D/2);
 for(const[p,t]of trail(d)){const c=soft(walk,0,0,0,.54,.88,.06,m.con,.02);c.position.copy(p);c.rotation.set(-Math.PI/2,0,-Math.atan2(t.z,t.x));c.castShadow=false}merge(walk)}
 merge(env,[port,gd,NB.g]);
 $('msg').hidden=true;st.prepend(rd.domElement);
 const cam=new THREE.PerspectiveCamera(34,1,.3,700);let az=.7,el=.13,ds=17.5;const V={หน้าบ้าน:[.7,.13,17.5,1],ด้านหลัง:[3.75,.17,19,1],มุมสูง:[.55,.6,22,1],เปิดหลังคา:[.35,1.05,19,0],ทั้งแปลง:[3.75,.8,54,1],ที่จอดรถ:[.45,.15,14,1,1],รอบๆ:[-.385,.58,165,1]};let foc=0;
-let lost=false;const render=()=>{if(lost)return;if(ds>70)el=Math.max(el,.35);const f=Math.min(235,ds*Math.max(1,1.35/cam.aspect)),ca=Math.sin(az),cz=Math.cos(az),mid=Math.min(1,Math.max(0,(ds-26)/24)),far=Math.min(1,Math.max(0,(ds-56)/50)),ox=(mid*6+foc*(27.3+env.position.x))*(1-far)+far*(46+env.position.x),oz=(mid*7+foc*(4.2+env.position.z))*(1-far)+far*(-2+env.position.z);
+let lost=false;const render=()=>{if(lost)return;cutW();if(ds>70)el=Math.max(el,.35);const f=Math.min(235,ds*Math.max(1,1.35/cam.aspect)),ca=Math.sin(az),cz=Math.cos(az),mid=Math.min(1,Math.max(0,(ds-26)/24)),far=Math.min(1,Math.max(0,(ds-56)/50)),ox=(mid*6+foc*(27.3+env.position.x))*(1-far)+far*(46+env.position.x),oz=(mid*7+foc*(4.2+env.position.z))*(1-far)+far*(-2+env.position.z);
 // ซ่อนต้นไม้ที่บังบ้าน เฉพาะต้นที่อยู่ระหว่างกล้องกับบ้าน
 plant(T3.map(([u,v,r])=>{const x=u+env.position.x-foc*ox,z=v+env.position.z-foc*oz,al=x*ca+z*cz,pe=Math.abs(x*cz-z*ca);return al>2&&al<f*Math.cos(el)+r+1.5&&pe<r+(mid<.3?3.5+al*.2:8)&&el<.95&&far<.2?1:0}));
 cam.position.set(ox+ca*Math.cos(el)*f,1.7+Math.sin(el)*f,oz+cz*Math.cos(el)*f);cam.lookAt(ox,1.9,oz);
@@ -201,7 +205,7 @@ $('site').innerHTML=s;
 }
 
 const names=['ด้านใต้','ด้านตะวันออก','ด้านเหนือ','ด้านตะวันตก'],shots={};
-const elev=d=>{if(shots[d.id]||lost)return shots[d.id]||'';const h0=hr,d0=dec,vis=RG.visible,oc=new THREE.OrthographicCamera(-6.4,6.4,6,-.66,.1,60),off=v=>{env.visible=walk.visible=sky.visible=gr.visible=v};hr=10;dec=-23.4;light();RG.visible=true;off(false);sc.background=new THREE.Color('#e3e6e2');rd.setPixelRatio(1);rd.setSize(small?640:960,small?333:500,false);
+const elev=d=>{if(shots[d.id]||lost)return shots[d.id]||'';const h0=hr,d0=dec,vis=RG.visible,oc=new THREE.OrthographicCamera(-6.4,6.4,6,-.66,.1,60),off=v=>{env.visible=walk.visible=sky.visible=gr.visible=v;folk.visible=v&&$('pp').getAttribute('aria-pressed')=='true'};hr=10;dec=-23.4;light();RG.visible=true;cutW();off(false);sc.background=new THREE.Color('#e3e6e2');rd.setPixelRatio(1);rd.setSize(small?640:960,small?333:500,false);
 const o=[[0,20],[20,0],[0,-20],[-20,0]].map(([x,z],i)=>{sun.position.set(x*.9+(x?0:14),22,z*.9+(z?0:14));rd.shadowMap.needsUpdate=true;oc.position.set(x,0,z);oc.lookAt(0,0,0);rd.render(sc,oc);return`<figure><img alt="รูป${names[i]}" src="${rd.domElement.toDataURL('image/jpeg',.88)}"><figcaption>${names[i]}</figcaption></figure>`}).join('');
 off(true);RG.visible=vis;hr=h0;dec=d0;light();fit();return shots[d.id]=o};
 const fill=()=>{const d=DESIGNS[cur];$('sn').textContent=d.name;plan(d);site(d);$('el').innerHTML=elev(d);draw()};
@@ -212,7 +216,7 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.id.slice(1
 const fromHash=()=>Math.max(0,DESIGNS.findIndex(d=>'#'+d.id==location.hash));addEventListener('hashchange',()=>pick(fromHash()));
 $('ctl').innerHTML='<button id="pn" aria-pressed="false">แปลน</button>'+Object.keys(V).map((k,i)=>`<button id="v${i}" aria-pressed="${!i}">${k}</button>`).join('')+'<button id="zi" aria-label="ขยาย">+</button><button id="zo" aria-label="ย่อ">−</button>';
 $('ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='pn'){sheet($('sheet').hidden);return}sheet(false);if(b.id=='zi'||b.id=='zo')ds=Math.min(170,Math.max(10,ds*(b.id=='zi'?.88:1.14)));else{let r;[az,el,ds,r,foc=0]=V[b.textContent];RG.visible=!!r;rd.shadowMap.needsUpdate=true;for(const q of $('ctl').children)if(q.id[0]=='v')q.setAttribute('aria-pressed',q==b)}draw()};
-$('cp').hidden=false;$('cp').onclick=()=>{port.visible=!port.visible;$('cp').setAttribute('aria-pressed',port.visible);light();draw()};
+$('pp').hidden=false;$('pp').onclick=()=>{folk.visible=!folk.visible;$('pp').setAttribute('aria-pressed',folk.visible);rd.shadowMap.needsUpdate=true;draw()};$('cp').hidden=false;$('cp').onclick=()=>{port.visible=!port.visible;$('cp').setAttribute('aria-pressed',port.visible);light();draw()};
 $('sun').hidden=false;$('sx').onclick=()=>{sheet(false);$('pn').focus()};addEventListener('keydown',e=>{if(e.key=='Escape')sheet(false)});$('pl').onclick=()=>{play(!pl);probe()};$('tr').oninput=e=>{play(false);hr=+e.target.value;light();draw()};$('se').onchange=e=>{dec=+e.target.value;light();draw()};
 // นิ้วเดียวลากเพื่อหมุน สองนิ้วเพื่อย่อขยาย เมาส์ใช้ล้อเลื่อน
 $('stage').addEventListener('wheel',e=>{if(!$('sheet').hidden)return;e.preventDefault();ds=Math.min(170,Math.max(10,ds*(1+Math.sign(e.deltaY)*.07)));draw()},{passive:false});
