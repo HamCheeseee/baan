@@ -118,6 +118,8 @@ return{leaf:crown(bl,far?(small?90:130):(small?300:620),far?.52:small?.36:.27,1.
 const near=(u,v,r)=>{for(let a=0;a<12;a++)if(inPlot(u+Math.cos(a*.5236)*r,v+Math.sin(a*.5236)*r))return true;return inPlot(u,v)};
 const T3=[];for(let i=0,n=0;n<(small?44:72)&&i<1500;i++){const u=A0+3+rnd()*(SZ-6),v=B0+3+rnd()*(SZ-6),r=2.1+rnd()*2.3;if(near(u,v,r*1.15+.4)||road(u,v,8)||(v>-5.5&&v<.5&&u<42)||(u>48&&u<71&&v>-9&&v<18)||T3.some(t=>Math.hypot(t[0]-u,t[1]-v)<(t[2]+r)*.72))continue;T3.push([u,v,r,n++%3])}
 for(let i=0,n=small?70:130;i<n;i++){const a=i/n*6.283+rnd()*.1,R=62+rnd()*48;T3.push([20+Math.cos(a)*R,18+Math.sin(a)*R,2.8+rnd()*2.6,3])}
+// บ้าน ถนน และสระรอบที่ดิน แบบหยาบ อยู่ใน around.js
+const NB=around(uv,col,rnd,small);env.add(NB.g);for(let i=T3.length;i--;)if(NB.hit(T3[i][0],T3[i][1],T3[i][2]*.7))T3.splice(i,1);
 const inst=(g,q,n,sh=true)=>{const o=new THREE.InstancedMesh(g,q,n);o.castShadow=sh;o.receiveShadow=true;o.frustumCulled=false;env.add(o);return o},put=(q,i,x,y,z,a,b,c,ry=0,rx=0)=>{mx.compose(ps.set(x,y,z),qt.setFromEuler(eu.set(rx,ry,0)),sl.set(a,b,c));q.setMatrixAt(i,mx)};
 const tint=['#ffffff','#dfe6d2','#efe6c8','#c9d5c0','#f2ead6'].map(col),grp=kinds.map((q,i)=>{const t=T3.map((a,j)=>j).filter(j=>T3[j][3]==i),L=inst(q.leaf,lm,t.length,i<3),W=inst(q.wood,m.bark,t.length,i<3);L.customDepthMaterial=ld;t.forEach((j,n)=>L.setColorAt(n,tint[Math.floor(rnd()*5)]));return{t,L,W}});
 let vk='';const plant=hide=>{const key=hide.join('');if(key==vk)return;vk=key;for(const{t,L,W}of grp){t.forEach((j,n)=>{const[u,v,r]=T3[j],z=hide[j]?0:r,h=z*(.92+(j%5)*.05);put(L,n,u,0,v,z,h,z,j*1.7);put(W,n,u,0,v,z,h,z,j*1.7)});L.instanceMatrix.needsUpdate=W.instanceMatrix.needsUpdate=true}rd.shadowMap.needsUpdate=true};
@@ -140,17 +142,15 @@ const rope=M('#f0ead8',{roughness:1}),red=M('#b23a28');PIN.forEach(([u,v],i)=>{b
 {const C=new THREE.Group();C.position.set(25.05,0,4.15);env.add(C);const pm=M('#d9dcdc',{metalness:.45,roughness:.28,envMapIntensity:1}),dk=M('#11181b',{metalness:.7,roughness:.1,envMapIntensity:1.2}),S=(p,w,b,q,z=0)=>{const s=new THREE.Shape();s.moveTo(...p[0]);for(const c of p.slice(1))c.length==2?s.lineTo(...c):s.quadraticCurveTo(...c);const e=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:w-2*b,bevelSize:b,bevelThickness:b,bevelSegments:4,curveSegments:10}),q);e.position.z=-(w-2*b)/2+z;e.castShadow=e.receiveShadow=true;C.add(e)};
 S([[.1,.36],[.03,.7,.1,.92],[.25,1.02,.5,1.03],[3.05,1.03],[3.95,.98,4.25,.84],[4.36,.6,4.3,.36]],1.78,.09,pm);S([[.32,1],[.5,1.62,.85,1.66],[2.2,1.68,2.5,1.62],[2.95,1.35,3.3,1.02]],1.5,.09,pm);S([[.52,1.06],[.66,1.52,.9,1.55],[1.6,1.55],[1.6,1.06]],1.535,.01,dk);S([[1.68,1.06],[1.68,1.55],[2.42,1.52],[2.75,1.35,3.02,1.06]],1.535,.01,dk);
 S([[2.62,1.6],[3.36,1.06],[3.3,1.02],[2.52,1.56]],1.3,.01,dk);for(const x of[.86,3.42])for(const z of[-.8,.8]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.22,28),M('#17181a',{roughness:.95}));t.rotation.x=Math.PI/2;t.position.set(x,.35,z);t.castShadow=true;C.add(t);const h=new THREE.Mesh(new THREE.CylinderGeometry(.21,.21,.235,10),M('#b6babb',{metalness:.8,roughness:.3}));h.rotation.x=Math.PI/2;h.position.copy(t.position);C.add(h)}}
-// อาคารข้างเคียงฝั่งตรงข้ามถนน แบบหยาบ
-for(const[u,v,w,d]of[[52,-6,12,6],[56,9,12,6]]){box(env,u,v,0,w,d,2.8,M('#cfc8ba',{map:TX.plaster}));for(let q=1.2;q<w-1.5;q+=3)box(env,u+q,v+d-.03,1,1.4,.06,1.1,m.steel);const c=[[u-.6,v-.6,2.7],[u+w+.6,v-.6,2.7],[u+w+.6,v+d/2,4.2],[u-.6,v+d/2,4.2]],e=[[u-.6,v+d/2,4.2],[u+w+.6,v+d/2,4.2],[u+w+.6,v+d+.6,2.7],[u-.6,v+d+.6,2.7]],rm=M('#8b8680',{side:2,map:TX.conc});poly(env,c,0,rm);poly(env,e,0,rm)}
 // ทางเดินแผ่นปูนจากที่จอดรถถึงบันได เปลี่ยนตามแบบบ้าน
 function place(d){env.position.set(-11-d.W/2,0,-9-d.D/2);while(walk.children.length){const c=walk.children[0];walk.remove(c);c.geometry.dispose()}walk.position.set(-d.W/2,0,-d.D/2);
 for(const[p,t]of trail(d)){const c=soft(walk,0,0,0,.54,.88,.06,m.con,.02);c.position.copy(p);c.rotation.set(-Math.PI/2,0,-Math.atan2(t.z,t.x));c.castShadow=false}merge(walk)}
-merge(env,[port,gd]);
+merge(env,[port,gd,NB.g]);
 $('msg').hidden=true;st.prepend(rd.domElement);
-const cam=new THREE.PerspectiveCamera(34,1,.3,700);let az=.7,el=.13,ds=17.5;const V={หน้าบ้าน:[.7,.13,17.5,1],ด้านหลัง:[3.75,.17,19,1],มุมสูง:[.55,.6,22,1],เปิดหลังคา:[.35,1.05,19,0],ทั้งแปลง:[3.75,.8,54,1],ที่จอดรถ:[.45,.15,14,1,1]};let foc=0;
-let lost=false;const render=()=>{if(lost)return;const f=ds*Math.max(1,1.35/cam.aspect),ca=Math.sin(az),cz=Math.cos(az),mid=Math.min(1,Math.max(0,(ds-26)/24)),ox=mid*6+foc*(27.3+env.position.x),oz=mid*7+foc*(4.2+env.position.z);
+const cam=new THREE.PerspectiveCamera(34,1,.3,700);let az=.7,el=.13,ds=17.5;const V={หน้าบ้าน:[.7,.13,17.5,1],ด้านหลัง:[3.75,.17,19,1],มุมสูง:[.55,.6,22,1],เปิดหลังคา:[.35,1.05,19,0],ทั้งแปลง:[3.75,.8,54,1],ที่จอดรถ:[.45,.15,14,1,1],รอบๆ:[-.385,.58,165,1]};let foc=0;
+let lost=false;const render=()=>{if(lost)return;if(ds>70)el=Math.max(el,.35);const f=Math.min(235,ds*Math.max(1,1.35/cam.aspect)),ca=Math.sin(az),cz=Math.cos(az),mid=Math.min(1,Math.max(0,(ds-26)/24)),far=Math.min(1,Math.max(0,(ds-56)/50)),ox=(mid*6+foc*(27.3+env.position.x))*(1-far)+far*(46+env.position.x),oz=(mid*7+foc*(4.2+env.position.z))*(1-far)+far*(-2+env.position.z);
 // ซ่อนต้นไม้ที่บังบ้าน เฉพาะต้นที่อยู่ระหว่างกล้องกับบ้าน
-plant(T3.map(([u,v,r])=>{const x=u+env.position.x-foc*ox,z=v+env.position.z-foc*oz,al=x*ca+z*cz,pe=Math.abs(x*cz-z*ca);return al>2&&al<f*Math.cos(el)+r+1.5&&pe<r+(mid<.3?3.5+al*.2:8)&&el<.95?1:0}));
+plant(T3.map(([u,v,r])=>{const x=u+env.position.x-foc*ox,z=v+env.position.z-foc*oz,al=x*ca+z*cz,pe=Math.abs(x*cz-z*ca);return al>2&&al<f*Math.cos(el)+r+1.5&&pe<r+(mid<.3?3.5+al*.2:8)&&el<.95&&far<.2?1:0}));
 cam.position.set(ox+ca*Math.cos(el)*f,1.7+Math.sin(el)*f,oz+cz*Math.cos(el)*f);cam.lookAt(ox,1.9,oz);
 // เข็มทิศ: ทิศเหนือจริงในพิกัดแปลงคือ (.376,-.927)
 const na=(az+Math.atan2(.376,.927))*180/Math.PI;$('rose').setAttribute('transform',`rotate(${na})`);$('nl').setAttribute('transform',`rotate(${-na} 0 -19)`);rd.render(sc,cam)};
@@ -211,16 +211,16 @@ $('tabs').innerHTML=DESIGNS.map((d,i)=>`<button id="t${i}" aria-pressed="false">
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.id.slice(1),true)};
 const fromHash=()=>Math.max(0,DESIGNS.findIndex(d=>'#'+d.id==location.hash));addEventListener('hashchange',()=>pick(fromHash()));
 $('ctl').innerHTML='<button id="pn" aria-pressed="false">แปลน</button>'+Object.keys(V).map((k,i)=>`<button id="v${i}" aria-pressed="${!i}">${k}</button>`).join('')+'<button id="zi" aria-label="ขยาย">+</button><button id="zo" aria-label="ย่อ">−</button>';
-$('ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='pn'){sheet($('sheet').hidden);return}sheet(false);if(b.id=='zi'||b.id=='zo')ds=Math.min(56,Math.max(10,ds*(b.id=='zi'?.88:1.14)));else{let r;[az,el,ds,r,foc=0]=V[b.textContent];RG.visible=!!r;rd.shadowMap.needsUpdate=true;for(const q of $('ctl').children)if(q.id[0]=='v')q.setAttribute('aria-pressed',q==b)}draw()};
+$('ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='pn'){sheet($('sheet').hidden);return}sheet(false);if(b.id=='zi'||b.id=='zo')ds=Math.min(170,Math.max(10,ds*(b.id=='zi'?.88:1.14)));else{let r;[az,el,ds,r,foc=0]=V[b.textContent];RG.visible=!!r;rd.shadowMap.needsUpdate=true;for(const q of $('ctl').children)if(q.id[0]=='v')q.setAttribute('aria-pressed',q==b)}draw()};
 $('cp').hidden=false;$('cp').onclick=()=>{port.visible=!port.visible;$('cp').setAttribute('aria-pressed',port.visible);light();draw()};
 $('sun').hidden=false;$('sx').onclick=()=>{sheet(false);$('pn').focus()};addEventListener('keydown',e=>{if(e.key=='Escape')sheet(false)});$('pl').onclick=()=>{play(!pl);probe()};$('tr').oninput=e=>{play(false);hr=+e.target.value;light();draw()};$('se').onchange=e=>{dec=+e.target.value;light();draw()};
 // นิ้วเดียวลากเพื่อหมุน สองนิ้วเพื่อย่อขยาย เมาส์ใช้ล้อเลื่อน
-$('stage').addEventListener('wheel',e=>{if(!$('sheet').hidden)return;e.preventDefault();ds=Math.min(56,Math.max(10,ds*(1+Math.sign(e.deltaY)*.07)));draw()},{passive:false});
+$('stage').addEventListener('wheel',e=>{if(!$('sheet').hidden)return;e.preventDefault();ds=Math.min(170,Math.max(10,ds*(1+Math.sign(e.deltaY)*.07)));draw()},{passive:false});
 // ถ้าเครื่องวาดไม่ทันขณะหมุนหรือเล่นเวลา ให้ลดความละเอียดลงทีละขั้น
 let pb=0;const probe=()=>{if(pb)return;pb=1;let l=0,n=0,a=0;const go=t=>{if(!pt.size&&!pl){pb=0;return}const d=t-l;l=t;if(d<120){n++;a+=d;if(n==20){if(a/n>30&&DPR>.8){DPR=Math.max(.8,DPR*.82);fit();draw()}n=a=0}}requestAnimationFrame(go)};requestAnimationFrame(go)};
 const cv=rd.domElement,pt=new Map();let gap=0;const spread=()=>{const[a,b]=[...pt.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
 cv.onpointerdown=e=>{pt.set(e.pointerId,[e.clientX,e.clientY]);probe();try{cv.setPointerCapture(e.pointerId)}catch{}if(pt.size==2)gap=spread()};
-cv.onpointermove=e=>{const p=pt.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size==2){const g=spread();if(gap&&g)ds=Math.min(56,Math.max(10,ds*gap/g));gap=g}else if(pt.size==1){az-=dx*.008;el=Math.min(1.4,Math.max(.03,el+dy*.005))}draw()};
+cv.onpointermove=e=>{const p=pt.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size==2){const g=spread();if(gap&&g)ds=Math.min(170,Math.max(10,ds*gap/g));gap=g}else if(pt.size==1){az-=dx*.008;el=Math.min(1.4,Math.max(.03,el+dy*.005))}draw()};
 cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{pt.delete(e.pointerId);gap=0};
 // มือถืออาจคืนหน่วยความจำกราฟิกเมื่อสลับแอป ให้วาดใหม่เองเมื่อกลับมา
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true});cv.addEventListener('webglcontextrestored',()=>{lost=false;setEnv();fit();pick(cur);setTimeout(()=>{fit();render()},150)});
