@@ -1,4 +1,6 @@
 {
+// หน้าเว็บที่มีแบบเดียวกำหนด data-only ไว้ที่ <html> และอยู่ในโฟลเดอร์ย่อย
+const ONLY=document.documentElement.dataset.only,DIR=ONLY?'../':'';if(ONLY)DESIGNS.splice(0,DESIGNS.length,...DESIGNS.filter(d=>d.id==ONLY));
 const $=i=>document.getElementById(i),FL=.51;let cur=0;
 let build,draw;
 // ---- 3D  ภาพพื้นผิวใน tex/ สร้างจาก source/bake.js
@@ -18,7 +20,7 @@ const cvs=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;
 const tile=(c,srgb=true,rep=1)=>{const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=small?4:8;return t};
 // ลายผิว 1 หน่วย = 1 เมตร
 const FILES=['floor','deck','oak','soffit','plaster','conc','bark','fab','detail','sky','env','ground','leaf'];let got=0;
-const IM=Object.fromEntries(await Promise.all(FILES.map(n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{$('msg').textContent=`กำลังโหลดบ้าน ${Math.round(++got/FILES.length*100)}%`;ok([n,i])};i.onerror=()=>no(new Error('โหลดภาพไม่ได้ '+n));i.src=`tex/${n}.${n=='leaf'?'png':'jpg'}`}))));
+const IM=Object.fromEntries(await Promise.all(FILES.map(n=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{$('msg').textContent=`กำลังโหลดบ้าน ${Math.round(++got/FILES.length*100)}%`;ok([n,i])};i.onerror=()=>no(new Error('โหลดภาพไม่ได้ '+n));i.src=`${DIR}tex/${n}.${n=='leaf'?'png':'jpg'}`}))));
 const TX={floor:tile(IM.floor,true,1/1.2),fab:tile(IM.fab,true,2)};for(const n of['deck','oak','soffit','conc','bark'])TX[n]=tile(IM[n]);TX.plaster=tile(IM.plaster,true,.5);
 // หญ้าแห้งปนเขียวระยะใกล้ ใช้คูณกับสีพื้น
 const dT=tile(IM.detail,false);const ground=(o,R)=>{const q=new THREE.MeshStandardMaterial({roughness:1,envMapIntensity:.35,...o});q.defines=Object.assign(q.defines||{},{USE_UV:''});q.onBeforeCompile=s=>{s.uniforms.dMap={value:dT};s.uniforms.dR={value:R};s.fragmentShader='uniform sampler2D dMap;uniform float dR;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nvec3 d1=texture2D(dMap,vUv*dR).rgb,d2=texture2D(dMap,vUv*dR*.173+.37).rgb;diffuseColor.rgb*=mix(vec3(.55),vec3(1.5),d1*1.05)*mix(vec3(.72),vec3(1.28),d2);')};return q};
@@ -213,7 +215,7 @@ off(true);RG.visible=vis;hr=h0;dec=d0;light();fit();return shots[d.id]=o};
 const fill=()=>{const d=DESIGNS[cur];$('sn').textContent=d.name;plan(d);site(d);$('el').innerHTML=elev(d);draw()};
 const sheet=v=>{if(v==!$('sheet').hidden)return;$('sheet').hidden=!v;$('pn').setAttribute('aria-pressed',v);if(v){play(false);fill();$('sheet').scrollTop=0}};
 const pick=(i,push)=>{cur=i;build(DESIGNS[i]);[...$('tabs').children].forEach((q,k)=>q.setAttribute('aria-pressed',k==i));$('nm').textContent=DESIGNS[i].name;$('tg').textContent=DESIGNS[i].tag;lamps(DESIGNS[i]);light();if(!$('sheet').hidden)fill();draw();if(push)history.replaceState(null,'','#'+DESIGNS[i].id)};
-$('tabs').innerHTML=DESIGNS.map((d,i)=>`<button id="t${i}" aria-pressed="false"><img alt="" src="tex/${d.id}.jpg"><b>${d.name}</b></button>`).join('');
+$('tabs').innerHTML=DESIGNS.map((d,i)=>`<button id="t${i}" aria-pressed="false"><img alt="" src="${DIR}tex/${d.id}.jpg"><b>${d.name}</b></button>`).join('');
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.id.slice(1),true)};
 const fromHash=()=>Math.max(0,DESIGNS.findIndex(d=>'#'+d.id==location.hash));addEventListener('hashchange',()=>pick(fromHash()));
 $('ctl').innerHTML='<button id="pn" aria-pressed="false">แปลน</button>'+Object.keys(V).map((k,i)=>`<button id="v${i}" aria-pressed="${!i}">${k}</button>`).join('')+'<button id="zi" aria-label="ขยาย">+</button><button id="zo" aria-label="ย่อ">−</button>';
