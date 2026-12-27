@@ -13,19 +13,21 @@ const fOff=(x,y)=>y<2.2?2.6+.8*y:4.36-.36*(y-2.2);
 const pts=(p,f)=>p.map(([x,y])=>[x,y,f(x,y)]);
 // จั่วมุขสร้างจากขนาดห้อง: a กว้างห้องนอน, c กว้างห้องกลาง, b ลึก, bx×by ห้องน้ำ, kd ลึกครัว, pw×pd มุข, h ผนังด้านต่ำ, es ชายคา
 const porchHouse=({a,c,b,bx,by,kd,pw,pd,h,es})=>{
-const n=v=>+v.toFixed(3),xb=n(a+bx),x2=a+c,W=n(2*a+c),cx=W/2,kw=n(x2-xb),kc=n((xb+x2)/2),m=b/2,R=h+.6*m,lo=h-.6*es,hw=pw/2+.5,hk=n(kw/2+.4),Rp=lo+.6*hw,Rk=lo+.6*hk,yp=n(m+(R-Rp)/.6),yk=n(m-(R-Rk)/.6),yF=n(b+pd+.6),yB=n(-kd-.5),s=n(b+es),x0=cx-pw/2;
+const n=v=>+v.toFixed(3),xb=n(a+bx),x2=a+c,W=n(2*a+c),cx=W/2,kw=n(x2-xb),kc=n((xb+x2)/2),m=b/2,R=h+.6*m,lo=h-.6*es,hw=pw/2+.5,hk=n(kw/2+.5),Rp=lo+.6*hw,Rk=lo+.6*hk,yp=n(m+(R-Rp)/.6),yk=n(m-(R-Rk)/.6),yF=n(b+pd+.6),yB=n(-kd-.5),s=n(b+es),x0=cx-pw/2;
 const fM=(x,y)=>R-.6*Math.abs(y-m),fP=x=>Rp-.6*Math.abs(x-cx),fK=x=>Rk-.6*Math.abs(x-kc);
 const L=n(cx-hw),E=n(cx+hw),kl=n(kc-hk),kr=n(kc+hk),e=.6,win=[.85,2.05,.95,2.05,'w'];
 // ฝ้าลายไม้เฉพาะใต้หลังคามุข ที่อื่นเห็นผิวขาวใต้แผ่น PU
-return{W,wood:[4,5],D:n(b+pd),deckA:n(pw*pd),
+return{W,wood:[4,5],D:n(b+pd),
+// จำนวนจากแบบโครงสร้างใน permit/calc.py: ตอม่อ เสา ความยาวคานรวม ความลึกคาน ผนังในกั้นถึงฝ้า
+st:{pier:13,col:11,beam:n(2*b+b+2*(b+kd)+2*W+kw+bx+2*(pd-.1)+pw),bd:.35,hi:2.65},piers:[[0,0],[a,0],[xb,0],[x2,0],[W,0],[0,b],[a,b],[x2,b],[W,b],[xb,-kd],[x2,-kd],[x0,b+pd-.1],[x0+pw-.1,b+pd-.1]],deckA:n(pw*pd),
 f:(x,y)=>Math.max(fM(x,y),y>yp&&Math.abs(x-cx)<=hw+.01?fP(x):0,y<yk&&Math.abs(x-kc)<=hk+.01?fK(x):0),
 faces:[pts([[kc,yk],[kr,-es],[W+e,-es],[W+e,m],[-e,m],[-e,-es],[kl,-es]],fM),pts([[cx,yp],[L,s],[-e,s],[-e,m],[W+e,m],[W+e,s],[E,s]],fM),
  pts([[kc,yk],[kl,-es],[kl,yB],[kc,yB]],fK),pts([[kc,yk],[kc,yB],[kr,yB],[kr,-es]],fK),pts([[cx,yp],[cx,yF],[L,yF],[L,s]],fP),pts([[cx,yp],[E,s],[E,yF],[cx,yF]],fP)],
 eave:[[-e,-es],[kl,-es],[kl,yB],[kr,yB],[kr,-es],[W+e,-es],[W+e,s],[E,s],[E,yF],[L,yF],[L,s],[-e,s]],
 ridge:[[-e,m,W+e,m,R],[cx,yp-.03,cx,yF,Rp],[kc,yB,kc,yk+.05,Rk]],
 base:[[0,0,W,b],[x0,b,pw,pd],[xb,-kd,kw,kd]],
-trim:[[x0,b+pd-.1,2.2,pw,.1,.12,'steel'],[x0,b,2.2,.1,pd,.12,'steel'],[x0+pw-.1,b,2.2,.1,pd,.12,'steel'],...Array.from({length:Math.floor((pw-.6)/.19)},(_,i,q=Math.floor((pw-.6)/.19))=>cx+(i-(q-1)/2)*.19).map(x=>[x-.02,b+pd-.07,2.32,.04,.04,fP(Math.abs(x-cx)+cx+.02)-2.36,'wood'])],
-ext:[[0,0,W,0,[win,[a+.45,a+1.05,1.6,2.1,'w'],[x2-.8,x2-.1,.02,2.05,'D',-1],[W-2.05,W-.85,.95,2.05,'w']]],[xb,-kd,x2,-kd,[[kw/2-.6,kw/2+.6,1.1,2.05,'w']]],[xb,-kd,xb,0,[]],[x2,-kd,x2,0,[[.4,1,1.1,2.05,'w']]],
+trim:[[x0,b+pd-.1,2.5,pw,.1,.1,'steel'],[x0,b,2.5,.1,pd,.1,'steel'],[x0+pw-.1,b,2.5,.1,pd,.1,'steel'],...Array.from({length:Math.floor((pw-.6)/.19)},(_,i,q=Math.floor((pw-.6)/.19))=>cx+(i-(q-1)/2)*.19).map(x=>[x-.02,b+pd-.07,2.6,.04,.04,fP(Math.abs(x-cx)+cx+.02)-2.64,'wood'])],
+ext:[[0,0,W,0,[win,[a+.45,a+1.05,1.5,2.1,'w'],[x2-.8,x2-.1,.02,2.05,'D',-1],[W-2.05,W-.85,.95,2.05,'w']]],[xb,-kd,x2,-kd,[[kw/2-.6,kw/2+.6,1.1,2.05,'w']]],[xb,-kd,xb,0,[]],[x2,-kd,x2,0,[[.4,1,1.1,2.05,'w']]],
  [0,0,0,b,[]],[W,0,W,b,[]],[0,b,W,b,[win,[cx-1.1,cx+1.1,.02,2.1,'s'],[W-2.05,W-.85,.95,2.05,'w']]]],
 int:[[a,0,a,b,[[b-1.15,b-.35,.02,2.05,'d',1]]],[x2,0,x2,b,[[b-1.15,b-.35,.02,2.05,'d',-1]]],[a,by,xb,by,[[.5,1.2,.02,2.05,'d',-1]]],[xb,0,xb,by,[]]],
 floors:[[0,0,W,b],[xb,-kd,kw,kd]],decks:[[x0,b,pw,pd]],wetR:[a,0,bx,by],posts:[[x0,b+pd-.1],[x0+pw-.1,b+pd-.1]],stair:[n(cx-.15),n(b+pd),1.3,'s'],
@@ -76,5 +78,5 @@ const DESIGNS=[
 {id:'porch',name:'จั่วมุข',tag:'จั่วหลักหลังยาว มีมุขจั่วยื่นหน้าบ้าน',wall:'#e4ddcf',roof:'#6a6f70',soffit:'#c98a4b',
  why:'จั่วหลักวางยาวตามบ้าน แล้วมีจั่วเล็กยื่นออกมากลางหน้าบ้านเป็นมุขระเบียง ใต้หน้าจั่วมุขเป็นระแนงไม้ตั้ง ใครเดินเข้ามาก็เห็นทางเข้าบ้านทันที',
  pro:['ห้องนอนอยู่คนละปลายบ้าน เป็นส่วนตัว','ระเบียงมุขเปิดสามด้าน'],con:['รางน้ำตะเข้ตรงมุขและหลังคาครัวต้องทำกันรั่วให้ดี'],
- ...porchHouse({a:3,c:4.1,b:3.5,bx:1.6,by:1.9,kd:1.7,pw:3.4,pd:2.2,h:2.65,es:.5})}];
+ ...porchHouse({a:3,c:4.1,b:3.5,bx:1.6,by:1.9,kd:1.7,pw:3.4,pd:2.2,h:2.85,es:.5})}];
 if(typeof module!='undefined')module.exports={DESIGNS};

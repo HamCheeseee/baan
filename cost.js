@@ -10,9 +10,9 @@ const roof=S(d.faces,poly),dist=(p,q)=>Math.hypot(...p.map((v,i)=>v-(q[i]||0)));
 // ขอบหลังคานอกบ้านนับเป็นเชิงชาย ขอบเฉียงในผังที่หลังคาสองผืนชนกันนับเป็นรางน้ำตะเข้
 const oe=d.eave||[],eave=oe.reduce((s,p,i)=>s+dist(p,oe[(i+1)%oe.length]),0),valley=S(d.faces,f=>S(f.map((p,i)=>[p,f[(i+1)%f.length]]).filter(([p,q])=>Math.abs(p[0]-q[0])>.3&&Math.abs(p[1]-q[1])>.3),([p,q])=>dist(p,q)))/2;
 const floor=S(d.floors,f=>f[2]*f[3]),deck=S(d.decks,f=>f[2]*f[3]);
-const ext=S(d.ext,wall),int=S(d.int,wall),[,,bw,bd]=d.wetR,bath=bw*bd,btile=bath+2*(bw+bd)*2-1.4;
+const ext=S(d.ext,wall),int=S(d.int,d.st?w=>len(w)*d.st.hi-S(w[4],hole):wall),[,,bw,bd]=d.wetR,bath=bw*bd,btile=bath+2*(bw+bd)*2-1.4;
 // คาน: รอบพื้นแต่ละส่วน บวกคานซอยใต้ผนังกั้นห้องนอน หักด้านที่ใช้ร่วมกัน
-const beam=S([...d.floors,...d.decks],f=>2*(f[2]+f[3]))-S(d.floors.slice(1),f=>f[2])-S(d.decks,f=>f[2])+S(d.int.filter(w=>len(w)>=4),len),pier=8+2*(d.floors.length-1)+2*d.decks.length,colm=8+2*(d.floors.length-1);
+const beam=d.st?d.st.beam:S([...d.floors,...d.decks],f=>2*(f[2]+f[3]))-S(d.floors.slice(1),f=>f[2])-S(d.decks,f=>f[2])+S(d.int.filter(w=>len(w)>=4),len),pier=d.st?d.st.pier:8+2*(d.floors.length-1)+2*d.decks.length,colm=d.st?d.st.col:8+2*(d.floors.length-1);
 const R100=x=>Math.round(x/100)*100,J='งาน',M2='ตร.ม.',G=[
 ['โครงสร้าง',[
 ['ปรับพื้นที่ วางผัง ขุดดิน',1,J,15000,22000,35000],
