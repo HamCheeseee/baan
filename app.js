@@ -151,10 +151,12 @@ function place(d){crowd(d);env.position.set(-11-d.W/2,0,-9-d.D/2);while(walk.chi
 for(const[p,t]of trail(d)){const c=soft(walk,0,0,0,.54,.88,.06,m.con,.02);c.position.copy(p);c.rotation.set(-Math.PI/2,0,-Math.atan2(t.z,t.x));c.castShadow=false}merge(walk)}
 merge(env,[port,gd,NB.g]);
 $('msg').hidden=true;st.prepend(rd.domElement);
-const cam=new THREE.PerspectiveCamera(34,1,.3,700);let az=.7,el=.13,ds=19.5;const V={หน้าบ้าน:[.7,.13,19.5,1],ด้านหลัง:[3.75,.17,21,1],มุมสูง:[.55,.6,24.5,1],เปิดหลังคา:[.35,1.05,21.5,0],ทั้งแปลง:[3.75,.8,54,1],ที่จอดรถ:[.45,.15,14,1,1],รอบๆ:[-.385,.58,165,1]};let foc=0;
-let lost=false;const render=()=>{if(lost)return;cutW();if(ds>70)el=Math.max(el,.35);const f=Math.min(235,ds*Math.max(1,1.35/cam.aspect)),ca=Math.sin(az),cz=Math.cos(az),mid=Math.min(1,Math.max(0,(ds-26)/24)),far=Math.min(1,Math.max(0,(ds-56)/50)),ox=(mid*6+foc*(27.3+env.position.x))*(1-far)+far*(46+env.position.x),oz=(mid*7+foc*(4.2+env.position.z))*(1-far)+far*(-2+env.position.z);
+const cam=new THREE.PerspectiveCamera(34,1,.3,700);let az=.7,el=.13,ds=19.5;const V={หน้าบ้าน:[.7,.13,19.5,1],ด้านหลัง:[3.75,.17,21,1],มุมสูง:[.55,.6,24.5,1],เปิดหลังคา:[.35,1.05,21.5,0],ทั้งแปลง:[3.75,.8,54,1],ที่จอดรถ:[.45,.15,14,1,1],รอบๆ:[-.385,.58,165,1]};let foc=0,px=0,pz=0,mpp=.02;
+let lost=false;const render=()=>{if(lost)return;cutW();if(ds>70)el=Math.max(el,.35);let f=Math.min(235,ds*Math.max(1,1.35/cam.aspect)),ca=Math.sin(az),cz=Math.cos(az),mid=Math.min(1,Math.max(0,(ds-26)/24)),far=Math.min(1,Math.max(0,(ds-56)/50)),o0=(mid*6+foc*(27.3+env.position.x))*(1-far)+far*(46+env.position.x),q0=(mid*7+foc*(4.2+env.position.z))*(1-far)+far*(-2+env.position.z),ph=Math.hypot(px,pz),pm=Math.max(30,ds*.5);if(ph>pm){px*=pm/ph;pz*=pm/ph}const ox=o0+px,oz=q0+pz;mpp=.6115*f/(st.clientHeight||600);
+// เลื่อนภาพแล้วกล้องต้องไม่ทะลุเข้าไปในบ้าน
+if(px||pz){const D=DESIGNS[cur];while(f<60&&1.7+Math.sin(el)*f<6&&Math.abs(ox+ca*Math.cos(el)*f)<D.W/2+2&&Math.abs(oz+cz*Math.cos(el)*f)<D.D/2+2)f+=.25}
 // ซ่อนต้นไม้ที่บังบ้าน เฉพาะต้นที่อยู่ระหว่างกล้องกับบ้าน
-plant(T3.map(([u,v,r])=>{const x=u+env.position.x-foc*ox,z=v+env.position.z-foc*oz,al=x*ca+z*cz,pe=Math.abs(x*cz-z*ca);return al>2&&al<f*Math.cos(el)+r+1.5&&pe<r+(mid<.3?3.5+al*.2:8)&&el<.95&&far<.2?1:0}));
+plant(T3.map(([u,v,r])=>{const x=u+env.position.x-foc*o0-px,z=v+env.position.z-foc*q0-pz,al=x*ca+z*cz,pe=Math.abs(x*cz-z*ca);return al>2&&al<f*Math.cos(el)+r+1.5&&pe<r+(mid<.3?3.5+al*.2:8)&&el<.95&&far<.2?1:0}));
 cam.position.set(ox+ca*Math.cos(el)*f,1.7+Math.sin(el)*f,oz+cz*Math.cos(el)*f);cam.lookAt(ox,1.9,oz);
 // เข็มทิศ: ทิศเหนือจริงในพิกัดแปลงคือ (.376,-.927)
 const na=(az+Math.atan2(.376,.927))*180/Math.PI;$('rose').setAttribute('transform',`rotate(${na})`);$('nl').setAttribute('transform',`rotate(${-na} 0 -19)`);rd.render(sc,cam)};
@@ -215,17 +217,18 @@ $('tabs').innerHTML=DESIGNS.map((d,i)=>`<button id="t${i}" aria-pressed="false">
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.id.slice(1),true)};
 const fromHash=()=>Math.max(0,DESIGNS.findIndex(d=>'#'+d.id==location.hash));addEventListener('hashchange',()=>pick(fromHash()));
 $('ctl').innerHTML='<button id="pn" aria-pressed="false">แปลน</button>'+Object.keys(V).map((k,i)=>`<button id="v${i}" aria-pressed="${!i}">${k}</button>`).join('')+'<button id="zi" aria-label="ขยาย">+</button><button id="zo" aria-label="ย่อ">−</button>';
-$('ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='pn'){sheet($('sheet').hidden);return}sheet(false);if(b.id=='zi'||b.id=='zo')ds=Math.min(170,Math.max(10,ds*(b.id=='zi'?.88:1.14)));else{let r;[az,el,ds,r,foc=0]=V[b.textContent];RG.visible=!!r;rd.shadowMap.needsUpdate=true;for(const q of $('ctl').children)if(q.id[0]=='v')q.setAttribute('aria-pressed',q==b)}draw()};
+$('ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='pn'){sheet($('sheet').hidden);return}sheet(false);if(b.id=='zi'||b.id=='zo')ds=Math.min(170,Math.max(10,ds*(b.id=='zi'?.88:1.14)));else{let r;[az,el,ds,r,foc=0]=V[b.textContent];px=pz=0;RG.visible=!!r;rd.shadowMap.needsUpdate=true;for(const q of $('ctl').children)if(q.id[0]=='v')q.setAttribute('aria-pressed',q==b)}draw()};
 $('pp').hidden=false;$('pp').onclick=()=>{folk.visible=!folk.visible;$('pp').setAttribute('aria-pressed',folk.visible);rd.shadowMap.needsUpdate=true;draw()};$('cp').hidden=false;$('cp').onclick=()=>{port.visible=!port.visible;$('cp').setAttribute('aria-pressed',port.visible);light();draw()};
 $('sun').hidden=false;$('sx').onclick=()=>{sheet(false);$('pn').focus()};addEventListener('keydown',e=>{if(e.key=='Escape')sheet(false)});$('pl').onclick=()=>{play(!pl);probe()};$('tr').oninput=e=>{play(false);hr=+e.target.value;light();draw()};$('se').onchange=e=>{dec=+e.target.value;light();draw()};
-// นิ้วเดียวลากเพื่อหมุน สองนิ้วเพื่อย่อขยาย เมาส์ใช้ล้อเลื่อน
+// นิ้วเดียวลากเพื่อหมุน สองนิ้วลากเพื่อเลื่อนและถ่างหุบเพื่อย่อขยาย เมาส์ใช้ล้อเลื่อน คลิกขวาลากเพื่อเลื่อน
+const pan=(dx,dy)=>{const a=dx*mpp,b=dy*mpp/Math.max(.4,Math.sin(el)),s=Math.sin(az),c=Math.cos(az);px-=a*c+b*s;pz+=a*s-b*c};
 $('stage').addEventListener('wheel',e=>{if(!$('sheet').hidden)return;e.preventDefault();ds=Math.min(170,Math.max(10,ds*(1+Math.sign(e.deltaY)*.07)));draw()},{passive:false});
 // ถ้าเครื่องวาดไม่ทันขณะหมุนหรือเล่นเวลา ให้ลดความละเอียดลงทีละขั้น
 let pb=0;const probe=()=>{if(pb)return;pb=1;let l=0,n=0,a=0;const go=t=>{if(!pt.size&&!pl){pb=0;return}const d=t-l;l=t;if(d<120){n++;a+=d;if(n==20){if(a/n>30&&DPR>.8){DPR=Math.max(.8,DPR*.82);fit();draw()}n=a=0}}requestAnimationFrame(go)};requestAnimationFrame(go)};
 const cv=rd.domElement,pt=new Map();let gap=0;const spread=()=>{const[a,b]=[...pt.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
 cv.onpointerdown=e=>{pt.set(e.pointerId,[e.clientX,e.clientY]);probe();try{cv.setPointerCapture(e.pointerId)}catch{}if(pt.size==2)gap=spread()};
-cv.onpointermove=e=>{const p=pt.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size==2){const g=spread();if(gap&&g)ds=Math.min(170,Math.max(10,ds*gap/g));gap=g}else if(pt.size==1){az-=dx*.008;el=Math.min(1.4,Math.max(.03,el+dy*.005))}draw()};
-cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{pt.delete(e.pointerId);gap=0};
+cv.onpointermove=e=>{const p=pt.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size==2){const g=spread();if(gap&&g)ds=Math.min(170,Math.max(10,ds*gap/g));gap=g;pan(dx/2,dy/2)}else if(pt.size==1&&(e.buttons&2||e.shiftKey))pan(dx,dy);else if(pt.size==1){az-=dx*.008;el=Math.min(1.4,Math.max(.03,el+dy*.005))}draw()};
+cv.oncontextmenu=e=>e.preventDefault();cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{pt.delete(e.pointerId);gap=0};
 // มือถืออาจคืนหน่วยความจำกราฟิกเมื่อสลับแอป ให้วาดใหม่เองเมื่อกลับมา
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true});cv.addEventListener('webglcontextrestored',()=>{lost=false;setEnv();fit();pick(cur);setTimeout(()=>{fit();render()},150)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
