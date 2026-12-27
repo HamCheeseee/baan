@@ -207,7 +207,7 @@ $('site').innerHTML=s;
 }
 
 const names=['ด้านใต้','ด้านตะวันออก','ด้านเหนือ','ด้านตะวันตก'],shots={};
-const elev=d=>{if(shots[d.id]||lost)return shots[d.id]||'';const h0=hr,d0=dec,vis=RG.visible,oc=new THREE.OrthographicCamera(-7.2,7.2,6.84,-.66,.1,60),off=v=>{env.visible=walk.visible=sky.visible=gr.visible=v;folk.visible=v&&$('pp').getAttribute('aria-pressed')=='true'};hr=10;dec=-23.4;light();RG.visible=true;cutW();off(false);sc.background=new THREE.Color('#e3e6e2');rd.setPixelRatio(1);rd.setSize(small?640:960,small?333:500,false);
+const elev=d=>{if(shots[d.id]||lost)return shots[d.id]||'';const h0=hr,d0=dec,vis=RG.visible,oc=new THREE.OrthographicCamera(-7.2,7.2,6.84,-.66,.1,60),off=v=>{env.visible=walk.visible=sky.visible=gr.visible=v;folk.visible=v};hr=10;dec=-23.4;light();RG.visible=true;cutW();off(false);sc.background=new THREE.Color('#e3e6e2');rd.setPixelRatio(1);rd.setSize(small?640:960,small?333:500,false);
 const o=[[0,20],[20,0],[0,-20],[-20,0]].map(([x,z],i)=>{sun.position.set(x*.9+(x?0:14),22,z*.9+(z?0:14));rd.shadowMap.needsUpdate=true;oc.position.set(x,0,z);oc.lookAt(0,0,0);rd.render(sc,oc);return`<figure><img alt="รูป${names[i]}" src="${rd.domElement.toDataURL('image/jpeg',.88)}"><figcaption>${names[i]}</figcaption></figure>`}).join('');
 off(true);RG.visible=vis;hr=h0;dec=d0;light();fit();return shots[d.id]=o};
 const fill=()=>{const d=DESIGNS[cur];$('sn').textContent=d.name;plan(d);site(d);$('el').innerHTML=elev(d);draw()};
@@ -218,7 +218,7 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.id.slice(1
 const fromHash=()=>Math.max(0,DESIGNS.findIndex(d=>'#'+d.id==location.hash));addEventListener('hashchange',()=>pick(fromHash()));
 $('ctl').innerHTML='<button id="pn" aria-pressed="false">แปลน</button>'+Object.keys(V).map((k,i)=>`<button id="v${i}" aria-pressed="${!i}">${k}</button>`).join('')+'<button id="zi" aria-label="ขยาย">+</button><button id="zo" aria-label="ย่อ">−</button>';
 $('ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='pn'){sheet($('sheet').hidden);return}sheet(false);if(b.id=='zi'||b.id=='zo')ds=Math.min(170,Math.max(10,ds*(b.id=='zi'?.88:1.14)));else{let r;[az,el,ds,r,foc=0]=V[b.textContent];px=pz=0;RG.visible=!!r;rd.shadowMap.needsUpdate=true;for(const q of $('ctl').children)if(q.id[0]=='v')q.setAttribute('aria-pressed',q==b)}draw()};
-$('pp').hidden=false;$('pp').onclick=()=>{folk.visible=!folk.visible;$('pp').setAttribute('aria-pressed',folk.visible);rd.shadowMap.needsUpdate=true;draw()};$('cp').hidden=false;$('cp').onclick=()=>{port.visible=!port.visible;$('cp').setAttribute('aria-pressed',port.visible);light();draw()};
+
 $('sun').hidden=false;$('sx').onclick=()=>{sheet(false);$('pn').focus()};addEventListener('keydown',e=>{if(e.key=='Escape')sheet(false)});$('pl').onclick=()=>{play(!pl);probe()};$('tr').oninput=e=>{play(false);hr=+e.target.value;light();draw()};$('se').onchange=e=>{dec=+e.target.value;light();draw()};
 // นิ้วเดียวลากเพื่อหมุน สองนิ้วลากเพื่อเลื่อนและถ่างหุบเพื่อย่อขยาย เมาส์ใช้ล้อเลื่อน คลิกขวาลากเพื่อเลื่อน
 const pan=(dx,dy)=>{const a=dx*mpp,b=dy*mpp/Math.max(.4,Math.sin(el)),s=Math.sin(az),c=Math.cos(az);px-=a*c+b*s;pz+=a*s-b*c};
