@@ -39,7 +39,7 @@ const roads=[];for(const[w,c,L]of AROUND.r){const cv=new THREE.CatmullRomCurve3(
 for(let i=0;i<=n;i++){const p=cv.getPointAt(i/n),t=cv.getTangentAt(i/n),e=[[p.x-t.z*w/2,.18,p.z+t.x*w/2],[p.x+t.z*w/2,.18,p.z-t.x*w/2]];if(o)quad(o[0],o[1],e[1],e[0],k);o=e;roads.push([p.x,p.z,w/2+2.6])}}
 const inside=(L,u,v)=>{let c=false;for(let i=0,j=L.length-1;i<L.length;j=i++){const[a,b]=L[i],[p,q]=L[j];if((b>v)!=(q>v)&&u<(p-a)*(v-b)/(q-b)+a)c=!c}return c};
 const spot=[...AROUND.b,...AROUND.p].map(o=>[...at(o[0],o[1]),o[2]/K/2,o[3]/K/2,o[4]*Math.PI/180+Math.atan2(.376,.927)]);
-const hit=(u,v,r=0)=>spot.some(([a,b,w,d,g])=>{const x=u-a,y=v-b,c=Math.cos(g),s=Math.sin(g);return Math.abs(x*c+y*s)<w+r&&Math.abs(y*c-x*s)<d+r})||roads.some(([a,b,w])=>Math.hypot(u-a,v-b)<w+r*.5)||[...fields,...ponds].some(L=>inside(L,u,v));
+const solid=(u,v,r=0)=>spot.some(([a,b,w,d,g])=>{const x=u-a,y=v-b,c=Math.cos(g),s=Math.sin(g);return Math.abs(x*c+y*s)<w+r&&Math.abs(y*c-x*s)<d+r}),hit=(u,v,r=0)=>solid(u,v,r)||roads.some(([a,b,w])=>Math.hypot(u-a,v-b)<w+r*.5)||[...fields,...ponds].some(L=>inside(L,u,v));
 const g=new THREE.Group(),geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(C,3));geo.computeVertexNormals();
 // พื้นและหลังคาต้องหันขึ้นเสมอ ไม่ขึ้นกับลำดับจุด
 const N=geo.attributes.normal;for(let i=0;i<N.count;i++)if(N.getY(i)<-.01)N.setXYZ(i,-N.getX(i),-N.getY(i),-N.getZ(i));
@@ -51,4 +51,4 @@ for(let i=0;i<4000&&T.length<n*1.35;i++){const u=-70+rnd()*190,v=-125+rnd()*90,s
 const bg=new THREE.IcosahedronGeometry(1,1),bp=bg.attributes.position,J={};for(let i=0;i<bp.count;i++){const k=[bp.getX(i),bp.getY(i),bp.getZ(i)].map(a=>(a+0).toFixed(1)).join(),f=J[k]||(J[k]=.8+rnd()*.4);bp.setXYZ(i,bp.getX(i)*f,bp.getY(i)*f,bp.getZ(i)*f)}for(let i=0,l;i<bp.count;i++){l=Math.hypot(bp.getX(i),bp.getY(i),bp.getZ(i));bg.attributes.normal.setXYZ(i,bp.getX(i)/l,bp.getY(i)/l,bp.getZ(i)/l)}
 const im=new THREE.InstancedMesh(bg,new THREE.MeshLambertMaterial({}),T.length),mx=new THREE.Matrix4(),e=new THREE.Euler(),q=new THREE.Quaternion(),gc=['#3f4c26','#48552c','#525c2f','#394725'].map(col);
 T.forEach(([u,v,s],i)=>{mx.compose(new THREE.Vector3(u,s*.85,v),q.setFromEuler(e.set(0,i*1.3,0)),new THREE.Vector3(s,s*(.9+(i%4)*.1),s));im.setMatrixAt(i,mx);im.setColorAt(i,gc[i%4])});im.frustumCulled=false;g.add(im);
-return{g,hit}}
+return{g,hit,solid}}
