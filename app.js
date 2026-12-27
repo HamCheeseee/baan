@@ -155,7 +155,10 @@ for(const[p,t]of trail(d)){const c=soft(walk,0,0,0,.54,.88,.06,m.con,.02);c.posi
 merge(env,[port,gd,NB.g]);
 $('msg').hidden=true;st.prepend(rd.domElement);
 const cam=new THREE.PerspectiveCamera(34,1,.3,700);let az=.7,el=.13,ds=19.5;const V={หน้าบ้าน:[.7,.13,19.5,1],ด้านหลัง:[3.75,.17,21,1],มุมสูง:[.55,.6,24.5,1],เปิดหลังคา:[.35,1.05,21.5,0],ทั้งแปลง:[3.75,.8,54,1],ที่จอดรถ:[.45,.15,14,1,1],รอบๆ:[-.385,.58,165,1]};let foc=0,px=0,pz=0,mpp=.02;
-let lost=false;const render=()=>{if(lost)return;cutW();if(ds>70)el=Math.max(el,.35);let f=Math.min(235,ds*Math.max(1,1.35/cam.aspect)),ca=Math.sin(az),cz=Math.cos(az),mid=Math.min(1,Math.max(0,(ds-26)/24)),far=Math.min(1,Math.max(0,(ds-56)/50)),o0=(mid*6+foc*(27.3+env.position.x))*(1-far)+far*(46+env.position.x),q0=(mid*7+foc*(4.2+env.position.z))*(1-far)+far*(-2+env.position.z),ph=Math.hypot(px,pz),pm=Math.max(30,ds*.5);if(ph>pm){px*=pm/ph;pz*=pm/ph}const ox=o0+px,oz=q0+pz;mpp=.6115*f/(st.clientHeight||600);
+let lost=false;
+// จุดกลางของมุมมองตามระยะซูม: ใกล้ = บ้าน, กลาง = ทั้งแปลง, ไกล = ย่าน
+const base=ds=>{const mid=Math.min(1,Math.max(0,(ds-26)/24)),far=Math.min(1,Math.max(0,(ds-56)/50));return[(mid*6+foc*(27.3+env.position.x))*(1-far)+far*(46+env.position.x),(mid*7+foc*(4.2+env.position.z))*(1-far)+far*(-2+env.position.z),mid,far]};
+const render=()=>{if(lost)return;cutW();if(ds>70)el=Math.max(el,.35);let f=Math.min(235,ds*Math.max(1,1.35/cam.aspect)),ca=Math.sin(az),cz=Math.cos(az),[o0,q0,mid,far]=base(ds),ph=Math.hypot(px,pz),pm=Math.max(45,ds*.5);if(ph>pm){px*=pm/ph;pz*=pm/ph}const ox=o0+px,oz=q0+pz;mpp=.6115*f/(st.clientHeight||600);
 // เลื่อนภาพแล้วกล้องต้องไม่ทะลุเข้าไปในบ้าน
 if(px||pz){const D=DESIGNS[cur];while(f<60&&1.7+Math.sin(el)*f<6&&Math.abs(ox+ca*Math.cos(el)*f)<D.W/2+2&&Math.abs(oz+cz*Math.cos(el)*f)<D.D/2+2)f+=.25}
 // ซ่อนต้นไม้ที่บังบ้าน เฉพาะต้นที่อยู่ระหว่างกล้องกับบ้าน
@@ -223,15 +226,17 @@ $('ctl').innerHTML='<button id="pn" aria-pressed="false">แปลน</button>'+
 $('ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='pn'){sheet($('sheet').hidden);return}sheet(false);if(b.id=='zi'||b.id=='zo')ds=Math.min(170,Math.max(10,ds*(b.id=='zi'?.88:1.14)));else{let r;[az,el,ds,r,foc=0]=V[b.textContent];px=pz=0;RG.visible=!!r;rd.shadowMap.needsUpdate=true;for(const q of $('ctl').children)if(q.id[0]=='v')q.setAttribute('aria-pressed',q==b)}draw()};
 
 $('sun').hidden=false;$('sx').onclick=()=>{sheet(false);$('pn').focus()};addEventListener('keydown',e=>{if(e.key=='Escape')sheet(false)});$('pl').onclick=()=>{play(!pl);probe()};$('tr').oninput=e=>{play(false);hr=+e.target.value;light();draw()};$('se').onchange=e=>{dec=+e.target.value;light();draw()};
-// นิ้วเดียวลากเพื่อหมุน สองนิ้วลากเพื่อเลื่อนและถ่างหุบเพื่อย่อขยาย เมาส์ใช้ล้อเลื่อน คลิกขวาลากเพื่อเลื่อน
+// นิ้วเดียวลากเพื่อหมุน สองนิ้วลากเพื่อเลื่อนและถ่างหุบเพื่อย่อขยาย 
+// เมาส์แบบ CAD: กดล้อลาก = เลื่อน, Shift+กดล้อลาก = หมุน, ดับเบิลคลิกล้อ = กลับมุมตั้งต้น, ซ้ายลาก = หมุน, ขวาลาก = เลื่อน
 const pan=(dx,dy)=>{const a=dx*mpp,b=dy*mpp/Math.max(.4,Math.sin(el)),s=Math.sin(az),c=Math.cos(az);px-=a*c+b*s;pz+=a*s-b*c};
-$('stage').addEventListener('wheel',e=>{if(!$('sheet').hidden)return;e.preventDefault();ds=Math.min(170,Math.max(10,ds*(1+Math.sign(e.deltaY)*.07)));draw()},{passive:false});
+// ล้อเมาส์ซูมเข้าหาจุดที่เคอร์เซอร์ชี้
+$('stage').addEventListener('wheel',e=>{if(!$('sheet').hidden)return;e.preventDefault();const n=Math.min(170,Math.max(10,ds*(1+Math.sign(e.deltaY)*.07))),k=n/ds-1,b=cv.getBoundingClientRect(),[x0,z0]=base(ds),[x1,z1]=base(n);pan((e.clientX-b.left-b.width/2)*k,(e.clientY-b.top-b.height/2)*k*sst(.15,.5,el));px+=x0-x1;pz+=z0-z1;ds=n;draw()},{passive:false});
 // ถ้าเครื่องวาดไม่ทันขณะหมุนหรือเล่นเวลา ให้ลดความละเอียดลงทีละขั้น
 let pb=0;const probe=()=>{if(pb)return;pb=1;let l=0,n=0,a=0;const go=t=>{if(!pt.size&&!pl){pb=0;return}const d=t-l;l=t;if(d<120){n++;a+=d;if(n==20){if(a/n>30&&DPR>.8){DPR=Math.max(.8,DPR*.82);fit();draw()}n=a=0}}requestAnimationFrame(go)};requestAnimationFrame(go)};
 const cv=rd.domElement,pt=new Map();let gap=0;const spread=()=>{const[a,b]=[...pt.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
 cv.onpointerdown=e=>{pt.set(e.pointerId,[e.clientX,e.clientY]);probe();try{cv.setPointerCapture(e.pointerId)}catch{}if(pt.size==2)gap=spread()};
-cv.onpointermove=e=>{const p=pt.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size==2){const g=spread();if(gap&&g)ds=Math.min(170,Math.max(10,ds*gap/g));gap=g;pan(dx/2,dy/2)}else if(pt.size==1&&(e.buttons&2||e.shiftKey))pan(dx,dy);else if(pt.size==1){az-=dx*.008;el=Math.min(1.4,Math.max(.03,el+dy*.005))}draw()};
-cv.oncontextmenu=e=>e.preventDefault();cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{pt.delete(e.pointerId);gap=0};
+cv.onpointermove=e=>{const p=pt.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size==2){const g=spread();if(gap&&g)ds=Math.min(170,Math.max(10,ds*gap/g));gap=g;pan(dx/2,dy/2)}else if(pt.size==1&&(e.buttons&4?!e.shiftKey:e.buttons&2||e.shiftKey))pan(dx,dy);else if(pt.size==1){az-=dx*.008;el=Math.min(1.4,Math.max(.03,el+dy*.005))}draw()};
+let mt=0;cv.onmousedown=e=>{if(e.button!=1)return;e.preventDefault();if(e.timeStamp-mt<350){mt=0;$('ctl').querySelector('[id^=v][aria-pressed=true]').click()}else mt=e.timeStamp};cv.oncontextmenu=e=>e.preventDefault();cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{pt.delete(e.pointerId);gap=0};
 // มือถืออาจคืนหน่วยความจำกราฟิกเมื่อสลับแอป ให้วาดใหม่เองเมื่อกลับมา
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true});cv.addEventListener('webglcontextrestored',()=>{lost=false;setEnv();fit();pick(cur);setTimeout(()=>{fit();render()},150)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
